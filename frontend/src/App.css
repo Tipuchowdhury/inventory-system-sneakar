@@ -1,0 +1,26 @@
+.app {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+main {
+  padding: 0;
+}
+
+/* Toast styling */
+.Toastify__toast {
+  font-size: 14px;
+  border-radius: 6px;
+}
+
+.Toastify__toast--success {
+  background-color: #51cf66;
+}
+
+.Toastify__toast--error {
+  background-color: #ff6b6b;
+}
+
+.Toastify__toast--info {
+  background-color: #339af0;
+}

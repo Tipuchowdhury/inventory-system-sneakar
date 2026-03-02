@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Users table - stores user information
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  reservations Reservation[]
+  purchases    Purchase[]
+
+  @@map("users")
+}
+
+// Drops table - represents a merch drop
+model Drop {
+  id             String   @id @default(cuid())
+  name           String
+  price          Float
+  totalStock     Int // Initial stock quantity
+  availableStock Int // Current available stock
+  reservedStock  Int      @default(0) // Stock currently reserved
+  soldStock      Int      @default(0) // Stock permanently sold
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  reservations Reservation[]
+  purchases    Purchase[]
+
+  @@map("drops")
+}
+
+// Reservations table - tracks user reservations
+model Reservation {
+  id        String   @id @default(cuid())
+  userId    String
+  dropId    String
+  createdAt DateTime @default(now())
+  expiresAt DateTime // Expiry time for this reservation (60 seconds)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  drop Drop @relation(fields: [dropId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dropId]) // Only one active reservation per user per drop
+  @@map("reservations")
+}
+
+// Purchases table - tracks completed purchases
+model Purchase {
+  id        String   @id @default(cuid())
+  userId    String
+  dropId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  drop Drop @relation(fields: [dropId], references: [id], onDelete: Cascade)
+
+  @@map("purchases")
+}
